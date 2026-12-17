@@ -1,4 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
+import { environments, Environment } from './config/environments';
+
+const envName = process.env.TEST_ENV || 'dev';
+
+if (!(envName in environments)) {
+  throw new Error(`Invalid environment: ${envName}`);
+}
+
+const env = environments[envName as Environment];
+console.log('Selected environment:', envName);
+console.log('Base URL:', env.baseURL);
+
 
 /**
  * Read environment variables from file.
@@ -26,7 +38,8 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+     baseURL: env.baseURL,
+
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
